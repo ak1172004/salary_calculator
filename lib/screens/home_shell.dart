@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../database/app_database.dart';
 import '../models/models.dart';
 import '../theme/app_theme.dart';
@@ -46,6 +47,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _reload({int? selectProfileId}) async {
+    final prefs = await SharedPreferences.getInstance();
     final profiles = await AppDatabase.instance.getProfiles();
     if (profiles.isEmpty) {
       if (!mounted) return;
@@ -56,12 +58,12 @@ class _HomeShellState extends State<HomeShell> {
       });
       return;
     }
-    final active = selectProfileId != null
-        ? profiles.firstWhere((p) => p.id == selectProfileId, orElse: () => profiles.first)
-        : (_activeProfile != null
-            ? profiles.firstWhere((p) => p.id == _activeProfile!.id, orElse: () => profiles.first)
-            : profiles.first);
+    final savedId = selectProfileId ?? _activeProfile?.id ?? prefs.getInt('mozdyar_active_profile_id');
+    final active = savedId != null
+        ? profiles.firstWhere((p) => p.id == savedId, orElse: () => profiles.first)
+        : profiles.first;
     final pid = active.id!;
+    await prefs.setInt('mozdyar_active_profile_id', pid);
     final cfg = await AppDatabase.instance.getSalaryConfig(pid);
     final pat = await AppDatabase.instance.getActiveShiftPattern(pid);
     final ent = await AppDatabase.instance.getEntries(pid);

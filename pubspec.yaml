@@ -1,7 +1,7 @@
 name: salary_calculator
-description: اپلیکیشن حرفه‌ای محاسبه حقوق و دستمزد، مدیریت شیفت چرخشی، مرخصی، مأموریت و وام بر اساس قوانین کار ایران
+description: مزد یار - اپلیکیشن حرفه‌ای محاسبه حقوق و دستمزد، مدیریت شیفت چرخشی، مرخصی، مأموریت و وام بر اساس قوانین کار ایران
 publish_to: 'none'
-version: 2.0.0+1
+version: 2.1.0+2
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -20,15 +20,25 @@ dependencies:
   excel: ^4.0.6
   share_plus: ^10.1.2
   file_picker: ^10.3.8
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#062340"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/fonts/Vazirmatn-Regular.ttf
+    - assets/icon/app_icon.png
   fonts:
     - family: Vazirmatn
       fonts:

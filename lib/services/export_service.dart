@@ -41,7 +41,7 @@ class ExportService {
     addRow('بن کارگری', payroll.groceryAllowance);
     addRow('حق اولاد', payroll.childAllowance);
     addRow('پاداش مدیریت', payroll.managementBonus);
-    addRow('فوق‌العاده شغل', payroll.jobBonus);
+    addRow('فوق العاده شغل', payroll.jobBonus);
     addRow('حق تأهل', payroll.marriageAllowance);
     addRow('بن کارت', payroll.bonCardAllowance);
     addRow('پاداش ماهانه', payroll.monthlyBonus);
@@ -57,10 +57,10 @@ class ExportService {
     sPay.appendRow([TextCellValue('شرح کسورات (ریال)'), TextCellValue('مبلغ')]);
     addRow('کسر روندینگ ماه قبل', payroll.prevMonthRounding);
     addRow('بیمه تکمیلی', payroll.supplementaryInsurance);
-    addRow('صندوق قرض‌الحسنه شرکت', payroll.savingsFund);
+    addRow('صندوق قرض الحسنه شرکت', payroll.savingsFund);
     addRow('مساعده بن کارت', payroll.bonCardAdvanceDeduction);
     addRow('اقساط وام شرکت', payroll.loanDeduction);
-    addRow('بیمه تأمین اجتماعی (۷٪)', payroll.socialSecurityInsurance);
+    addRow('بیمه تامین اجتماعی (۷٪)', payroll.socialSecurityInsurance);
     addRow('مالیات حقوق', payroll.incomeTax);
     addRow('جمع کسورات', payroll.totalDeductions);
     sPay.appendRow([TextCellValue('خالص دریافتی'), DoubleCellValue(payroll.netPay.roundToDouble())]);
@@ -147,6 +147,14 @@ class ExportService {
     );
     final monthName = JalaliDate.monthNames[payroll.month - 1];
 
+    // حذف نیم‌فاصله (ZWNJ) برای جلوگیری از کاراکترهای اضافی در خروجی PDF
+    String clean(String s) => s
+        .replaceAll('\u200c', ' ')
+        .replaceAll('\u200d', '')
+        .replaceAll('\u200e', '')
+        .replaceAll('\u200f', '')
+        .replaceAll('  ', ' ');
+
     String fmt(num v) => FaFormat.money(v, unit: CurrencyUnit.rial, withUnit: false, persian: true);
 
     final additions = <List<String>>[
@@ -155,16 +163,16 @@ class ExportService {
       [fmt(payroll.groceryAllowance), 'بن کارگری'],
       if (payroll.childAllowance > 0) [fmt(payroll.childAllowance), 'حق اولاد'],
       if (payroll.managementBonus > 0) [fmt(payroll.managementBonus), 'پاداش مدیریت'],
-      if (payroll.jobBonus > 0) [fmt(payroll.jobBonus), 'فوق‌العاده شغل'],
+      if (payroll.jobBonus > 0) [fmt(payroll.jobBonus), 'فوق العاده شغل'],
       if (payroll.marriageAllowance > 0) [fmt(payroll.marriageAllowance), 'حق تأهل'],
       if (payroll.bonCardAllowance > 0) [fmt(payroll.bonCardAllowance), 'بن کارت'],
       if (payroll.monthlyBonus > 0) [fmt(payroll.monthlyBonus), 'پاداش ماهانه'],
       if (payroll.supervisionBonus > 0) [fmt(payroll.supervisionBonus), 'حق سرپرستی / سرکارگری'],
       if (payroll.seniorityMonthly > 0) [fmt(payroll.seniorityMonthly), 'پایه سنوات'],
-      [fmt(payroll.regularOvertimePay), 'اضافه‌کار عادی (${FaFormat.minutesToHm(payroll.regularOvertimeMinutes)})'],
-      [fmt(payroll.holidayOvertimePay), 'اضافه‌کار تعطیلی / جمعه (${FaFormat.minutesToHm(payroll.holidayOvertimeMinutes)})'],
-      if (payroll.shiftAllowancePay > 0) [fmt(payroll.shiftAllowancePay), 'فوق‌العاده نوبت‌کاری'],
-      if (payroll.nightBonusPay > 0) [fmt(payroll.nightBonusPay), 'فوق‌العاده شب‌کاری'],
+      [fmt(payroll.regularOvertimePay), clean('اضافه کار عادی (${FaFormat.minutesToHm(payroll.regularOvertimeMinutes)})')],
+      [fmt(payroll.holidayOvertimePay), clean('اضافه کار تعطیلی / جمعه (${FaFormat.minutesToHm(payroll.holidayOvertimeMinutes)})')],
+      if (payroll.shiftAllowancePay > 0) [fmt(payroll.shiftAllowancePay), 'فوق العاده نوبت کاری'],
+      if (payroll.nightBonusPay > 0) [fmt(payroll.nightBonusPay), 'فوق العاده شب کاری'],
       if (payroll.roundingUp > 0) [fmt(payroll.roundingUp), 'روند به بالای خالص دریافتی'],
       [fmt(payroll.grossAdditions), 'مجموع اضافات'],
     ];
@@ -172,12 +180,12 @@ class ExportService {
     final deductions = <List<String>>[
       if (payroll.prevMonthRounding > 0) [fmt(payroll.prevMonthRounding), 'کسر روندینگ ماه قبل'],
       if (payroll.supplementaryInsurance > 0) [fmt(payroll.supplementaryInsurance), 'بیمه تکمیلی'],
-      if (payroll.savingsFund > 0) [fmt(payroll.savingsFund), 'صندوق قرض‌الحسنه شرکت'],
+      if (payroll.savingsFund > 0) [fmt(payroll.savingsFund), 'صندوق قرض الحسنه شرکت'],
       if (payroll.bonCardAdvanceDeduction > 0) [fmt(payroll.bonCardAdvanceDeduction), 'مساعده بن کارت'],
       ...payroll.activeLoans.map((l) => [fmt(l.monthlyInstallment), 'قسط وام: ${l.title}']),
       if (payroll.deficitDeduction > 0) [fmt(payroll.deficitDeduction), 'کسری کار'],
       if (payroll.unpaidLeaveDeduction > 0) [fmt(payroll.unpaidLeaveDeduction), 'مرخصی بدون حقوق'],
-      [fmt(payroll.socialSecurityInsurance), 'بیمه تأمین اجتماعی (۷٪)'],
+      [fmt(payroll.socialSecurityInsurance), 'بیمه تامین اجتماعی (۷٪)'],
       [fmt(payroll.incomeTax), 'مالیات حقوق'],
       if (payroll.otherDeductions > 0) [fmt(payroll.otherDeductions), 'سایر کسورات'],
       [fmt(payroll.totalDeductions), 'مجموع کسورات'],
@@ -198,11 +206,11 @@ class ExportService {
               mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
               children: [
                 pw.Text(
-                  '$monthName ${FaFormat.toPersianDigits('${payroll.year}')}',
+                  clean('$monthName ${FaFormat.toPersianDigits('${payroll.year}')}'),
                   style: const pw.TextStyle(color: PdfColors.white, fontSize: 13),
                 ),
                 pw.Text(
-                  'فیش حقوقی — ${profile.name}',
+                  clean('فیش حقوقی - ${profile.name}'),
                   style: pw.TextStyle(color: PdfColors.white, fontSize: 16, fontWeight: pw.FontWeight.bold),
                 ),
               ],
@@ -210,11 +218,11 @@ class ExportService {
           ),
           pw.SizedBox(height: 8),
           pw.Text(
-            'شرکت: ${profile.companyName.isEmpty ? '-' : profile.companyName}   |   شماره پرسنلی: ${profile.personnelCode.isEmpty ? '-' : profile.personnelCode}   |   تعداد تردد ثبت‌شده: ${FaFormat.toPersianDigits('${entries.length}')}',
+            clean('شرکت: ${profile.companyName.isEmpty ? '-' : profile.companyName}  |  شماره پرسنلی: ${profile.personnelCode.isEmpty ? '-' : profile.personnelCode}  |  تعداد تردد ثبت شده: ${FaFormat.toPersianDigits('${entries.length}')}'),
             style: const pw.TextStyle(fontSize: 10),
           ),
           pw.SizedBox(height: 12),
-          pw.Text('پرداختی‌ها (اضافات) — ریال', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: PdfColors.teal800)),
+          pw.Text(clean('پرداختی ها (اضافات) - ریال'), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: PdfColors.teal800)),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
             headers: ['مبلغ (ریال)', 'شرح'],
@@ -224,7 +232,7 @@ class ExportService {
             cellAlignment: pw.Alignment.centerRight,
           ),
           pw.SizedBox(height: 14),
-          pw.Text('کسورات — ریال', style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: PdfColors.red800)),
+          pw.Text(clean('کسورات - ریال'), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold, color: PdfColors.red800)),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
             headers: ['مبلغ (ریال)', 'شرح'],

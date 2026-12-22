@@ -1,27 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_shell.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const SalaryCalculatorApp());
+  final prefs = await SharedPreferences.getInstance();
+  final initialDark = prefs.getBool('mozdyar_dark_mode') ?? true;
+  runApp(MozdYarApp(initialDark: initialDark));
 }
 
-class SalaryCalculatorApp extends StatefulWidget {
-  const SalaryCalculatorApp({super.key});
+class MozdYarApp extends StatefulWidget {
+  final bool initialDark;
+  const MozdYarApp({super.key, required this.initialDark});
 
   @override
-  State<SalaryCalculatorApp> createState() => _SalaryCalculatorAppState();
+  State<MozdYarApp> createState() => _MozdYarAppState();
 }
 
-class _SalaryCalculatorAppState extends State<SalaryCalculatorApp> {
-  bool _dark = true;
+class _MozdYarAppState extends State<MozdYarApp> {
+  late bool _dark;
+
+  @override
+  void initState() {
+    super.initState();
+    _dark = widget.initialDark;
+  }
+
+  Future<void> _toggleTheme() async {
+    final next = !_dark;
+    setState(() => _dark = next);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('mozdyar_dark_mode', next);
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Salary Calculator',
+      title: 'مزد یار',
       debugShowCheckedModeBanner: false,
       locale: const Locale('fa', 'IR'),
       supportedLocales: const [Locale('fa', 'IR')],
@@ -33,7 +50,7 @@ class _SalaryCalculatorAppState extends State<SalaryCalculatorApp> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: _dark ? ThemeMode.dark : ThemeMode.light,
-      home: HomeShell(onToggleTheme: () => setState(() => _dark = !_dark)),
+      home: HomeShell(onToggleTheme: _toggleTheme),
     );
   }
 }

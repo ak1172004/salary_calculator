@@ -73,13 +73,17 @@ class AttendanceScreen extends StatelessWidget {
             itemBuilder: (ctx, idx) {
               final d = idx + 1;
               final jd = JalaliDate(year, month, d);
+              final today = JalaliDate.now();
+              final isToday = jd.year == today.year && jd.month == today.month && jd.day == today.day;
               final isFri = jd.isFriday;
               final isHol = jd.isOfficialHoliday || PayrollEngine.isCustomHoliday(jd, holidays);
               final planned = ShiftScheduler.forDate(jd, pattern);
               final hasEntry = monthEntries.any((e) => e.day == d);
 
               Color bg;
-              if (hasEntry) {
+              if (isToday) {
+                bg = const Color(0xFF10B981).withAlpha(95);
+              } else if (hasEntry) {
                 bg = AppColors.primary.withAlpha(55);
               } else if (isHol) {
                 bg = AppColors.danger.withAlpha(42);
@@ -93,9 +97,11 @@ class AttendanceScreen extends StatelessWidget {
                     : AppColors.accent.withAlpha(24);
               }
 
-              final shortTag = hasEntry
-                  ? 'ثبت'
-                  : (isHol ? 'تعطیل' : (planned.isRest ? 'استراحت' : (planned.kind == ShiftKind.night ? 'شب' : 'صبح')));
+              final shortTag = isToday
+                  ? 'امروز'
+                  : (hasEntry
+                      ? 'ثبت'
+                      : (isHol ? 'تعطیل' : (planned.isRest ? 'استراحت' : (planned.kind == ShiftKind.night ? 'شب' : 'صبح'))));
 
               return InkWell(
                 onTap: () => onTapDay(d),
@@ -104,13 +110,32 @@ class AttendanceScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: bg,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: hasEntry ? AppColors.primary : Colors.transparent),
+                    border: Border.all(
+                      color: isToday
+                          ? const Color(0xFF34D399)
+                          : (hasEntry ? AppColors.primary : Colors.transparent),
+                      width: isToday ? 2.0 : 1.0,
+                    ),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(FaFormat.toPersianDigits('$d'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: isHol || isFri ? AppColors.danger : null)),
-                      Text(shortTag, style: const TextStyle(fontSize: 8.5)),
+                      Text(
+                        FaFormat.toPersianDigits('$d'),
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          color: isToday ? Colors.white : (isHol || isFri ? AppColors.danger : null),
+                        ),
+                      ),
+                      Text(
+                        shortTag,
+                        style: TextStyle(
+                          fontSize: 8.5,
+                          fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
+                          color: isToday ? Colors.white : null,
+                        ),
+                      ),
                     ],
                   ),
                 ),

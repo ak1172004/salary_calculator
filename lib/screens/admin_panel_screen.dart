@@ -177,7 +177,27 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
         _numField('تعداد روز استراحت بعد از صبح', rMorn),
         _numField('تعداد روزهای شیفت شب', nDays),
         _numField('تعداد روز استراحت بعد از شب', rNight),
-        _numField('مدت استراحت داخل شیفت (دقیقه)', brk),
+        const Text('مدت استراحت / تایم ناهار داخل شیفت:', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+        const SizedBox(height: 6),
+        StatefulBuilder(
+          builder: (ctx, setB) => Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [0, 30, 45, 60, 90, 120].map((m) {
+              final cur = FaFormat.parseInt(brk.text, fallback: 60);
+              return ChoiceChip(
+                label: Text(m == 0 ? 'ندارد' : '${FaFormat.toPersianDigits('$m')} دقیقه'),
+                selected: cur == m,
+                onSelected: (_) {
+                  brk.text = m.toString();
+                  setB(() {});
+                },
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 8),
+        _numField('مقدار دلخواه استراحت / ناهار (دقیقه)', brk),
         Row(children: [
           Expanded(child: _numField('سال شروع', sy)),
           const SizedBox(width: 6),

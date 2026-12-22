@@ -9,7 +9,7 @@ on:
 
 jobs:
   build:
-    name: Test & Build Release APK (Salary Calculator)
+    name: Test & Build Release APK (مزد یار)
     runs-on: ubuntu-latest
 
     steps:
@@ -46,8 +46,8 @@ jobs:
             rm -rf android
             cp -r /tmp/sc_scaffold/android ./android
             rm -rf /tmp/sc_scaffold
-            sed -i 's/android:label="salary_calculator"/android:label="Salary Calculator"/g' android/app/src/main/AndroidManifest.xml || true
           fi
+          sed -i 's/android:label="[^"]*"/android:label="مزد یار"/g' android/app/src/main/AndroidManifest.xml || true
           if [ -f "android/app/build.gradle.kts" ]; then
             sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/g' android/app/build.gradle.kts
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle.kts
@@ -59,6 +59,9 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Generate App Icon
+        run: dart run flutter_launcher_icons
 
       - name: Analyze code
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
@@ -75,7 +78,7 @@ jobs:
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: salary-calculator-apks
+          name: mozdyar-apks
           path: |
             build/app/outputs/flutter-apk/*.apk
           retention-days: 30
