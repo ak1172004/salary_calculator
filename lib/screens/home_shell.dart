@@ -121,6 +121,37 @@ class _HomeShellState extends State<HomeShell> {
         existing: existing,
         previousDayEntry: prev.isNotEmpty ? prev.first : null,
         onSave: (entry) async {
+          final sameDay = _entries
+              .where((e) =>
+                  e.year == entry.year &&
+                  e.month == entry.month &&
+                  e.day == entry.day &&
+                  e.id != entry.id)
+              .toList();
+          if (sameDay.isNotEmpty) {
+            final prev = sameDay.first;
+            final action = await showDialog<String>(
+              context: context,
+              builder: (c) => AlertDialog(
+                title: const Text('تردد تکراری در این روز'),
+                content: Text(
+                  'برای روز ${entry.year}/${entry.month}/${entry.day} قبلاً یک تردد ثبت شده است '
+                  '(ساعت ${prev.checkInHour.toString().padLeft(2, '0')}:${prev.checkInMinute.toString().padLeft(2, '0')} '
+                  'تا ${prev.checkOutHour.toString().padLeft(2, '0')}:${prev.checkOutMinute.toString().padLeft(2, '0')}).\n'
+                  'چه کاری انجام شود؟',
+                ),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(c, 'cancel'), child: const Text('انصراف')),
+                  TextButton(onPressed: () => Navigator.pop(c, 'replace'), child: const Text('جایگزینی با قبلی')),
+                  FilledButton(onPressed: () => Navigator.pop(c, 'add'), child: const Text('ثبت بازه دوم')),
+                ],
+              ),
+            );
+            if (action == null || action == 'cancel') return;
+            if (action == 'replace') {
+              await AppDatabase.instance.deleteEntry(prev.id!, _activeProfile!.id!);
+            }
+          }
           await AppDatabase.instance.saveEntry(entry);
           await _reload();
         },
@@ -224,13 +255,59 @@ class _HomeShellState extends State<HomeShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: DropdownButton<int>(
-          value: _activeProfile!.id,
-          underline: const SizedBox(),
-          items: _profiles.map((p) => DropdownMenuItem(value: p.id, child: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800)))).toList(),
-          onChanged: (id) {
-            if (id != null) _reload(selectProfileId: id);
+        title: PopupMenuButton<int>(
+          tooltip: 'انتخاب یا ایجاد پروفایل',
+          onSelected: (val) {
+            if (val == -1) {
+              Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ProfileSetupScreen(
+                  onCreated: (id) async {
+                    Navigator.of(context).pop();
+                    await _reload(selectProfileId: id);
+                  },
+                ),
+              ));
+            } else {
+              _reload(selectProfileId: val);
+            }
           },
+          itemBuilder: (_) => [
+            ..._profiles.map(
+              (p) => PopupMenuItem<int>(
+                value: p.id!,
+                child: Row(
+                  children: [
+                    Icon(
+                      p.id == _activeProfile!.id ? Icons.check_circle_rounded : Icons.business_center_outlined,
+                      size: 18,
+                      color: p.id == _activeProfile!.id ? AppColors.primary : null,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ),
+            const PopupMenuDivider(),
+            const PopupMenuItem<int>(
+              value: -1,
+              child: Row(
+                children: [
+                  Icon(Icons.add_circle_outline_rounded, size: 18, color: AppColors.primary),
+                  SizedBox(width: 8),
+                  Text('ایجاد پروفایل جدید', style: TextStyle(fontWeight: FontWeight.w800)),
+                ],
+              ),
+            ),
+          ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_activeProfile!.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(width: 4),
+              const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -256,7 +333,7 @@ class _HomeShellState extends State<HomeShell> {
           ? FloatingActionButton.extended(
               onPressed: () => _openEntry(),
               backgroundColor: AppColors.primary,
-              foregroundColor: Colors.black,
+              foregroundColor: AppColors.navy,
               icon: const Icon(Icons.add_rounded),
               label: const Text('ثبت کارکرد', style: TextStyle(fontWeight: FontWeight.w800)),
             )

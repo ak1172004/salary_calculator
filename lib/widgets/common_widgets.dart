@@ -17,7 +17,7 @@ class AppCard extends StatelessWidget {
     this.margin = EdgeInsets.zero,
     this.gradient,
     this.onTap,
-    this.radius = 20,
+    this.radius = 12,
   });
 
   @override
@@ -32,13 +32,15 @@ class AppCard extends StatelessWidget {
         border: gradient == null
             ? Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder)
             : null,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(isDark ? 45 : 14),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withAlpha(8),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Material(
         color: Colors.transparent,

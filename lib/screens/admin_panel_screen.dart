@@ -5,6 +5,7 @@ import '../services/backup_service.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/common_widgets.dart';
+import 'profile_setup_screen.dart';
 
 class AdminPanelScreen extends StatefulWidget {
   final WorkProfile profile;
@@ -52,6 +53,20 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('پنل مدیریت'),
+          actions: [
+            IconButton(
+              tooltip: 'ایجاد پروفایل جدید',
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => ProfileSetupScreen(
+                  onCreated: (_) {
+                    Navigator.of(context).pop();
+                    widget.onChanged();
+                  },
+                ),
+              )),
+            ),
+          ],
           bottom: const TabBar(isScrollable: true, tabs: [
             Tab(text: 'حقوق و کسورات'),
             Tab(text: 'چرخه شیفت'),

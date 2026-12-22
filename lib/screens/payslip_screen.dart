@@ -71,7 +71,7 @@ class PayslipScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         AppCard(
-          gradient: const LinearGradient(colors: [Color(0xFF0F766E), Color(0xFF047857)]),
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [AppColors.navy, AppColors.navyElevated]),
           child: Column(
             children: [
               Text('${profile.name} ${profile.personnelCode.isNotEmpty ? '(${profile.personnelCode})' : ''}', style: const TextStyle(color: Colors.white70, fontSize: 12)),

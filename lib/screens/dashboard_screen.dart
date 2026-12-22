@@ -78,7 +78,7 @@ class DashboardScreen extends StatelessWidget {
 
         // کارت خالص دریافتی
         AppCard(
-          gradient: const LinearGradient(colors: [Color(0xFF059669), Color(0xFF0E7490), Color(0xFF1E3A8A)]),
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [AppColors.navy, AppColors.navyElevated]),
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

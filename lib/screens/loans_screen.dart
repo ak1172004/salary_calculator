@@ -139,7 +139,7 @@ class LoansScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         AppCard(
-          gradient: const LinearGradient(colors: [Color(0xFF881337), Color(0xFF4C1D95)]),
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF2B1D24), AppColors.navy]),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

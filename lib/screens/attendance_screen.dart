@@ -82,7 +82,7 @@ class AttendanceScreen extends StatelessWidget {
 
               Color bg;
               if (isToday) {
-                bg = const Color(0xFF10B981).withAlpha(95);
+                bg = AppColors.success.withAlpha(110);
               } else if (hasEntry) {
                 bg = AppColors.primary.withAlpha(55);
               } else if (isHol) {
@@ -112,7 +112,7 @@ class AttendanceScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isToday
-                          ? const Color(0xFF34D399)
+                          ? AppColors.success
                           : (hasEntry ? AppColors.primary : Colors.transparent),
                       width: isToday ? 2.0 : 1.0,
                     ),

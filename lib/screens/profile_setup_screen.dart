@@ -231,7 +231,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _saving ? null : _submit,
-                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.black, padding: const EdgeInsets.symmetric(vertical: 15)),
+                style: FilledButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.navy, padding: const EdgeInsets.symmetric(vertical: 15)),
                 icon: const Icon(Icons.check_circle_rounded),
                 label: Text(_saving ? 'در حال ذخیره...' : 'ذخیره پروفایل پیش‌فرض و ورود', style: const TextStyle(fontWeight: FontWeight.w800)),
               ),
